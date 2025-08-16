@@ -45,7 +45,7 @@ Add to your CSS file:
 
 ```css
 @import "tailwindcss";
-@source "../node_modules/rstree";
+@source "../node_modules/rstree-ui";
 ```
 
 ### Option 2: With Tailwind CSS v3
@@ -56,7 +56,7 @@ Add the library path to your `tailwind.config.js`:
 module.exports = {
   content: [
     "./src/**/*.{js,ts,jsx,tsx}",
-    "./node_modules/rstree/**/*.{js,ts,jsx,tsx}",
+    "./node_modules/rstree-ui/**/*.{js,ts,jsx,tsx}",
   ],
   // ... other config
 }
@@ -67,13 +67,13 @@ module.exports = {
 Import the pre-compiled styles:
 
 ```js
-import 'rstree/style.css'
+import 'rstree-ui/style.css'
 ```
 
 ### Basic Usage
 
 ```jsx
-import { RsTree } from 'rstree'
+import { RsTree } from 'rstree-ui'
 
 const data = [
   {
