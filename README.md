@@ -1,5 +1,9 @@
 # RsTree
 
+<div align="center">
+  <img src="./docs/rstree-logo.svg" alt="RsTree Logo" width="120" height="120">
+</div>
+
 [![npm version](https://img.shields.io/npm/v/rstree-ui.svg)](https://www.npmjs.com/package/rstree-ui)
 [![Build Status](https://github.com/fireangle/rstree/workflows/CI/badge.svg)](https://github.com/fireangle/rstree/actions)
 [![TypeScript](https://img.shields.io/badge/%3C%2F%3E-TypeScript-%230074c1.svg)](http://www.typescriptlang.org/)
