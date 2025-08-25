@@ -152,7 +152,9 @@ export const TreeNode: React.FC<TreeNodeProps> = ({
         className={`relative flex items-center py-1 px-2 gap-2 rounded-md cursor-pointer transition-colors text-gray-700 ${
           isSelected ? 'bg-gray-200 text-gray-900' : 'hover:bg-gray-100'
         } ${nodeDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
-        style={{ paddingLeft: `${level * 1.5 + 0.5}rem` }}
+        style={{ 
+          paddingLeft: `${level * 1.5 + 0.5}rem`
+        }}
         onClick={handleClick}
         role="treeitem"
         aria-selected={isSelected}

@@ -299,6 +299,10 @@ export const RsTree: React.FC<RsTreeProps> = ({
   virtualizeEnabled = true
 }) => {
   const parentRef = useRef<HTMLDivElement>(null);
+  // Initialize stable height based on autoHeight setting
+  const [stableHeight, setStableHeight] = useState(() => 
+    autoHeight ? Math.max(minHeight, Math.min(height, maxHeight)) : height
+  );
   const tree = useTree({
     data,
     selectedIds,
@@ -452,23 +456,43 @@ export const RsTree: React.FC<RsTreeProps> = ({
   // Calculate container height and virtualization settings
   const actualContentHeight = flattenedItems.length * itemHeight;
   const shouldUseVirtualization = virtualizeEnabled && (autoHeight ? actualContentHeight > maxHeight : flattenedItems.length > 20);
-  const containerHeight = autoHeight 
-    ? Math.max(minHeight, Math.min(actualContentHeight, maxHeight))
-    : height;
+  const containerHeight = autoHeight ? stableHeight : height;
   
-  // Setup virtualizer (always call to follow Hooks rules, but only use when needed)
+  // Setup virtualizer with dynamic height support
   const rowVirtualizer = useVirtualizer({
     count: flattenedItems.length,
     getScrollElement: () => parentRef.current,
-    estimateSize: () => itemHeight,
+    estimateSize: useCallback(() => itemHeight, [itemHeight]), // Use as initial estimate
+    measureElement: useCallback((element: Element | null) => {
+      // Auto-measure actual element height for dynamic sizing
+      return element?.getBoundingClientRect().height ?? itemHeight;
+    }, [itemHeight]),
     overscan: 10,
   });
 
-  // Force virtualizer to recalculate when search term or data changes (only when virtualization is enabled)
+  // Stable height calculation to prevent jumping
   useEffect(() => {
-    if (shouldUseVirtualization && rowVirtualizer) {
-      rowVirtualizer.measure();
+    if (autoHeight) {
+      const newContentHeight = flattenedItems.length * itemHeight;
+      const calculatedHeight = Math.max(minHeight, Math.min(newContentHeight, maxHeight));
+      
+      // Only update height if the change is significant (more than 2 item heights)
+      // This prevents minor fluctuations from causing height jumps
+      if (Math.abs(calculatedHeight - stableHeight) > itemHeight * 2) {
+        setStableHeight(calculatedHeight);
+      }
     }
+  }, [flattenedItems.length, itemHeight, maxHeight, minHeight, autoHeight, stableHeight]);
+
+  // Debounced virtualizer measurement to reduce jitter
+  useEffect(() => {
+    if (!shouldUseVirtualization || !rowVirtualizer) return;
+
+    const timeoutId = setTimeout(() => {
+      rowVirtualizer.measure();
+    }, 16); // Single frame delay to batch updates
+
+    return () => clearTimeout(timeoutId);
   }, [searchTerm, flattenedItems.length, rowVirtualizer, shouldUseVirtualization]);
 
   // Handle node selection
@@ -557,7 +581,12 @@ export const RsTree: React.FC<RsTreeProps> = ({
   // Wrapper component that adds tree lines around any node renderer
   const TreeNodeWithLines: React.FC<{ item: FlatTreeItem }> = ({ item }) => {
     return (
-      <div className="relative h-full">
+      <div 
+        className="relative" 
+        style={{ 
+          minHeight: `${itemHeight}px` // 设置最小高度，但允许内容自动撑开
+        }}
+      >
         {/* Tree lines rendered at wrapper level */}
         {showTreeLines && Array.from({ length: item.level }, (_, i) => (
           <div 
