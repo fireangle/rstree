@@ -528,7 +528,7 @@ export const RsTree: React.FC<RsTreeProps> = ({
     isSelected: boolean;
     isChecked: boolean;
     children: React.ReactNode;
-  }> = ({ item, isSelected, isChecked, children }) => {
+  }> = useCallback(({ item, isSelected, isChecked, children }) => {
     const nodeDisabled = disabled || item.disabled;
 
     const handleClick = (event: React.MouseEvent) => {
@@ -610,7 +610,7 @@ export const RsTree: React.FC<RsTreeProps> = ({
         </div>
       </div>
     );
-  };
+  }, [disabled, checkable, clickToToggle, tree, handleNodeSelect, expandIcon, collapseIcon]);
 
   // Render individual tree node
   const renderTreeNode = useCallback((item: FlatTreeItem) => {
@@ -675,7 +675,7 @@ export const RsTree: React.FC<RsTreeProps> = ({
         fileIcon={fileIcon}
       />
     );
-  }, [tree, renderNode, handleNodeSelect, checkable, showTreeLines, clickToToggle, showIcons, disabled, expandIcon, collapseIcon, folderIcon, fileIcon]);
+  }, [tree, renderNode, handleNodeSelect, checkable, showTreeLines, clickToToggle, showIcons, disabled, expandIcon, collapseIcon, folderIcon, fileIcon, NodeContentWrapper]);
 
   // Wrapper component that adds tree lines around any node renderer
   const TreeNodeWithLines: React.FC<{ item: FlatTreeItem }> = ({ item }) => {
