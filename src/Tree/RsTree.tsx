@@ -522,6 +522,96 @@ export const RsTree: React.FC<RsTreeProps> = ({
     }
   }, [tree.checkedIds, onCheck, checkable]);
 
+  // Wrapper component for custom node content that maintains layout structure
+  const NodeContentWrapper: React.FC<{
+    item: FlatTreeItem;
+    isSelected: boolean;
+    isChecked: boolean;
+    children: React.ReactNode;
+  }> = ({ item, isSelected, isChecked, children }) => {
+    const nodeDisabled = disabled || item.disabled;
+
+    const handleClick = (event: React.MouseEvent) => {
+      if (nodeDisabled) return;
+      
+      if (clickToToggle && item.hasChildren) {
+        tree.toggleExpansion(item);
+      } else {
+        handleNodeSelect(item, event);
+      }
+    };
+
+    const handleToggleClick = (e: React.MouseEvent) => {
+      e.stopPropagation();
+      if (nodeDisabled) return;
+      tree.toggleExpansion(item);
+    };
+
+    const handleCheckChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      e.stopPropagation();
+      if (nodeDisabled || !checkable) return;
+      tree.toggleCheck(item, e.target.checked);
+    };
+
+    const getExpandIcon = () => {
+      if (!item.hasChildren) return <div className="w-4 h-4" />;
+
+      const iconContent = item.isExpanded 
+        ? (collapseIcon || <ChevronDownIcon className="w-4 h-4" />)
+        : (expandIcon || <ChevronRightIcon className="w-4 h-4" />);
+
+      return (
+        <button
+          type="button"
+          onClick={!clickToToggle ? handleToggleClick : undefined}
+          className="flex w-4 h-4 items-center justify-center text-gray-500 hover:text-gray-700 transition-colors flex-shrink-0"
+          disabled={nodeDisabled}
+          aria-label={item.isExpanded ? 'Collapse' : 'Expand'}
+        >
+          {iconContent}
+        </button>
+      );
+    };
+
+    return (
+      <div
+        className={`tree-node relative flex flex-row w-full items-center py-1 px-2 gap-2 rounded-md cursor-pointer transition-colors text-gray-700 overflow-visible ${
+          isSelected ? 'bg-gray-200 text-gray-900' : 'hover:bg-gray-100'
+        } ${nodeDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+        style={{ 
+          paddingLeft: `${item.level * 1.5 + 0.5}rem`, 
+          minWidth: 0
+        }}
+        onClick={handleClick}
+        role="treeitem"
+        aria-selected={isSelected}
+        aria-expanded={item.hasChildren ? item.isExpanded : undefined}
+        aria-disabled={nodeDisabled}
+        tabIndex={nodeDisabled ? -1 : 0}
+      >
+        <div className="flex items-center gap-2 flex-shrink-0 relative z-20">
+          {getExpandIcon()}
+          
+          {checkable && (
+            <input
+              type="checkbox"
+              checked={isChecked}
+              onChange={handleCheckChange}
+              disabled={nodeDisabled}
+              className="w-4 h-4 rounded border border-gray-300 accent-blue-600 flex-shrink-0"
+              onClick={(e) => e.stopPropagation()}
+            />
+          )}
+        </div>
+        
+        {/* Custom content area */}
+        <div className="flex-1 min-w-0 relative z-20">
+          {children}
+        </div>
+      </div>
+    );
+  };
+
   // Render individual tree node
   const renderTreeNode = useCallback((item: FlatTreeItem) => {
     const isSelected = tree.isSelected(item.id);
@@ -552,7 +642,16 @@ export const RsTree: React.FC<RsTreeProps> = ({
         clickToToggle
       };
     
-      return renderNode(item, nodeProps);
+      // Wrap custom content in the layout structure
+      return (
+        <NodeContentWrapper 
+          item={item} 
+          isSelected={isSelected} 
+          isChecked={isChecked}
+        >
+          {renderNode(item, nodeProps)}
+        </NodeContentWrapper>
+      );
     }
 
     // Use default renderer
@@ -584,7 +683,7 @@ export const RsTree: React.FC<RsTreeProps> = ({
       <div 
         className="relative" 
         style={{ 
-          minHeight: `${itemHeight}px` // 设置最小高度，但允许内容自动撑开
+          minHeight: `${itemHeight}px`
         }}
       >
         {/* Tree lines rendered at wrapper level */}

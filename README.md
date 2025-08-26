@@ -254,17 +254,91 @@ const MyCollapseIcon = <span>▼</span>
 
 ### Custom Node Renderer
 
+The library automatically handles layout structure (indentation, tree lines, expand icons, checkboxes) while allowing you to customize the content area:
+
 ```jsx
+// Rich project management tree with custom metadata
+const projectData = [
+  {
+    id: "project-1",
+    label: "React Dashboard",
+    data: { 
+      type: "project", 
+      status: "active", 
+      priority: "high", 
+      lastModified: "2 hours ago" 
+    },
+    children: [
+      { 
+        id: "src", 
+        label: "src", 
+        data: { type: "folder", fileCount: 12, size: "298 KB" }
+      },
+      { 
+        id: "app.tsx", 
+        label: "App.tsx", 
+        data: { type: "file", language: "typescript", size: "12.5 KB", lines: 340 }
+      },
+    ]
+  }
+];
+
+const customRenderer = (node, props) => {
+  const { data } = node;
+  
+  if (data?.type === "project") {
+    return (
+      <div className="flex items-center gap-3 py-1 w-full min-w-0">
+        <div className="flex items-center gap-2 flex-1 min-w-0">
+          <span className="font-semibold text-gray-100">{node.label}</span>
+          <span className={`px-2 py-0.5 text-xs rounded-full ${
+            data.status === 'active' ? 'bg-green-500/20 text-green-400' : 'bg-blue-500/20 text-blue-400'
+          }`}>
+            {data.status}
+          </span>
+          <div className="w-2 h-2 rounded-full bg-red-500"></div>
+          <span className="text-xs text-gray-400">{data.priority}</span>
+        </div>
+        <span className="text-xs text-gray-400">📅 {data.lastModified}</span>
+      </div>
+    );
+  }
+  
+  if (data?.type === "file") {
+    return (
+      <div className="flex items-center gap-3 py-1 w-full min-w-0">
+        <div className="flex items-center gap-2 flex-1 min-w-0">
+          <span className="w-6 h-6 bg-gray-700 text-gray-300 rounded text-xs flex items-center justify-center font-mono">
+            {data.language === 'typescript' ? 'TS' : 'JS'}
+          </span>
+          <span className="text-gray-200">{node.label}</span>
+        </div>
+        <div className="flex items-center gap-3 text-xs text-gray-500">
+          <span>{data.lines} lines</span>
+          <span>{data.size}</span>
+        </div>
+      </div>
+    );
+  }
+  
+  return <span>{node.label}</span>;
+};
+
 <RsTree
-  data={data}
-  renderNode={(node, props) => (
-    <div className="custom-node">
-      <strong>{node.label}</strong>
-      {node.data?.count && <span>({node.data.count})</span>}
-    </div>
-  )}
+  data={projectData}
+  renderNode={customRenderer}
+  showTreeLines={true}
+  multiSelect={true}
 />
 ```
+
+**Key Features:**
+- ✅ **Automatic Layout**: Indentation, tree lines, and controls are handled automatically
+- ✅ **Rich Content**: Display badges, icons, metadata, and custom styling
+- ✅ **Responsive Design**: Content adapts to available space with proper text truncation
+- ✅ **Interaction Support**: Maintain full tree functionality (select, expand, check)
+
+**Note**: Your custom content is automatically wrapped in the standard tree layout structure, so you don't need to handle indentation, tree lines, or control elements yourself. Just focus on the node content.
 
 ## Development
 
