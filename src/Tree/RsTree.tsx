@@ -588,7 +588,7 @@ export const RsTree: React.FC<RsTreeProps> = ({
           'rs-tree-node relative flex flex-row w-full items-center py-1 px-2 gap-2 rounded-md cursor-pointer transition-colors text-gray-700 overflow-visible',
           isSelected ? 'bg-gray-200 text-gray-900' : 'hover:bg-gray-100',
           nodeDisabled && 'opacity-50 cursor-not-allowed',
-          className
+          treeNodeClassName
         )}
         style={{ 
           paddingLeft: `${item.level * 1.5 + 0.5}rem`, 
@@ -622,7 +622,7 @@ export const RsTree: React.FC<RsTreeProps> = ({
         </div>
       </div>
     );
-  }, [disabled, checkable, clickToToggle, tree, handleNodeSelect, expandIcon, collapseIcon, className]);
+  }, [disabled, checkable, clickToToggle, tree, handleNodeSelect, expandIcon, collapseIcon, treeNodeClassName]);
 
   // Render individual tree node
   const renderTreeNode = useCallback((item: FlatTreeItem) => {
