@@ -1,6 +1,6 @@
 {
   "name": "rstree-ui",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "type": "module",
   "description": "A modern React tree component library with virtualization, search, and Tailwind CSS support. Features include multi-select, checkboxes, custom icons, fuzzy search with highlighting, and virtual scrolling for large datasets.",
   "keywords": [

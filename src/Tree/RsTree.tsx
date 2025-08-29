@@ -3,6 +3,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { useTree } from './useTree';
 import { ChevronRightIcon, ChevronDownIcon, FolderIcon, FileIcon } from '../icons';
 import type { RsTreeProps, TreeNode, TreeNodeRenderProps } from '../types';
+import { cn } from '../utils';
 
 // Fuzzy search utility function
 const fuzzyMatch = (text: string, pattern: string): { score: number; matches: number[] } => {
@@ -121,6 +122,7 @@ const DefaultTreeNode: React.FC<{
   collapseIcon?: React.ReactNode;
   folderIcon?: React.ReactNode;
   fileIcon?: React.ReactNode;
+  className?: string;
 }> = ({ 
   node, 
   isSelected, 
@@ -136,7 +138,8 @@ const DefaultTreeNode: React.FC<{
   expandIcon,
   collapseIcon,
   folderIcon,
-  fileIcon
+  fileIcon,
+  className
 }) => {
   const nodeDisabled = disabled || node.disabled;
 
@@ -220,9 +223,12 @@ const DefaultTreeNode: React.FC<{
 
   return (
     <div
-      className={`tree-node relative flex flex-row w-full items-center py-1 px-2 gap-2 rounded-md cursor-pointer transition-colors text-gray-700 overflow-visible ${
-        isSelected ? 'bg-gray-200 text-gray-900' : 'hover:bg-gray-100'
-      } ${nodeDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+      className={cn(
+        'tree-node relative flex flex-row w-full items-center py-1 px-2 gap-2 rounded-md cursor-pointer transition-colors text-gray-700 overflow-visible',
+        isSelected ? 'bg-gray-200 text-gray-900' : 'hover:bg-gray-100',
+        nodeDisabled && 'opacity-50 cursor-not-allowed',
+        className
+      )}
       style={{ 
         paddingLeft: `${node.level * 1.5 + 0.5}rem`, 
         minWidth: 0
@@ -276,6 +282,8 @@ export const RsTree: React.FC<RsTreeProps> = ({
   showIcons = true,
   checkable = false,
   className = '',
+  treeLineClassName,
+  treeNodeClassName,
   onSelect,
   onExpand,
   onNodeClick,
@@ -298,6 +306,7 @@ export const RsTree: React.FC<RsTreeProps> = ({
   autoExpandSearch = true,
   virtualizeEnabled = true
 }) => {
+
   const parentRef = useRef<HTMLDivElement>(null);
   // Initialize stable height based on autoHeight setting
   const [stableHeight, setStableHeight] = useState(() => 
@@ -575,9 +584,12 @@ export const RsTree: React.FC<RsTreeProps> = ({
 
     return (
       <div
-        className={`tree-node relative flex flex-row w-full items-center py-1 px-2 gap-2 rounded-md cursor-pointer transition-colors text-gray-700 overflow-visible ${
-          isSelected ? 'bg-gray-200 text-gray-900' : 'hover:bg-gray-100'
-        } ${nodeDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+        className={cn(
+          'rs-tree-node relative flex flex-row w-full items-center py-1 px-2 gap-2 rounded-md cursor-pointer transition-colors text-gray-700 overflow-visible',
+          isSelected ? 'bg-gray-200 text-gray-900' : 'hover:bg-gray-100',
+          nodeDisabled && 'opacity-50 cursor-not-allowed',
+          className
+        )}
         style={{ 
           paddingLeft: `${item.level * 1.5 + 0.5}rem`, 
           minWidth: 0
@@ -610,7 +622,7 @@ export const RsTree: React.FC<RsTreeProps> = ({
         </div>
       </div>
     );
-  }, [disabled, checkable, clickToToggle, tree, handleNodeSelect, expandIcon, collapseIcon]);
+  }, [disabled, checkable, clickToToggle, tree, handleNodeSelect, expandIcon, collapseIcon, className]);
 
   // Render individual tree node
   const renderTreeNode = useCallback((item: FlatTreeItem) => {
@@ -673,9 +685,10 @@ export const RsTree: React.FC<RsTreeProps> = ({
         collapseIcon={collapseIcon}
         folderIcon={folderIcon}
         fileIcon={fileIcon}
+        className={treeNodeClassName}
       />
     );
-  }, [tree, renderNode, handleNodeSelect, checkable, showTreeLines, clickToToggle, showIcons, disabled, expandIcon, collapseIcon, folderIcon, fileIcon, NodeContentWrapper]);
+  }, [tree, renderNode, handleNodeSelect, checkable, showTreeLines, clickToToggle, showIcons, disabled, expandIcon, collapseIcon, folderIcon, fileIcon, NodeContentWrapper, treeNodeClassName]);
 
   // Wrapper component that adds tree lines around any node renderer
   const TreeNodeWithLines: React.FC<{ item: FlatTreeItem }> = ({ item }) => {
@@ -690,7 +703,10 @@ export const RsTree: React.FC<RsTreeProps> = ({
         {showTreeLines && Array.from({ length: item.level }, (_, i) => (
           <div 
             key={`tree-line-${item.id}-${i}`}
-            className="absolute border-l border-gray-300 h-full top-0 pointer-events-none z-10"
+            className={cn(
+              'rs-tree-line absolute border-l border-gray-300 h-full top-0 pointer-events-none z-10',
+              treeLineClassName
+            )}
             style={{ left: `${i * 1.5 + 0.9}rem` }}
           />
         ))}
@@ -703,7 +719,7 @@ export const RsTree: React.FC<RsTreeProps> = ({
 
   if (!data || data.length === 0) {
     return (
-      <div className={`flex items-center justify-center p-4 ${className}`}>
+      <div className={cn('flex items-center justify-center p-4', className)}>
         <p className="text-sm text-gray-500">No data to display</p>
       </div>
     );
@@ -712,7 +728,7 @@ export const RsTree: React.FC<RsTreeProps> = ({
   return (
     <div
       ref={parentRef}
-      className={`bg-white ${className}`}
+      className={cn('bg-white', className)}
       style={{ 
         height: containerHeight,
         maxHeight: autoHeight ? maxHeight : undefined,

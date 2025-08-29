@@ -75,7 +75,8 @@ export interface RsTreeProps<T = unknown> {
   showIcons?: boolean;
   showTreeLines?: boolean;
   className?: string;
-  
+  treeLineClassName?: string;
+  treeNodeClassName?: string;
   // Icon customization
   expandIcon?: React.ReactNode;
   collapseIcon?: React.ReactNode;

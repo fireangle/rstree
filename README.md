@@ -141,7 +141,9 @@ function App() {
 | `showIcons` | `boolean` | `true` | Show folder/file icons |
 | `showTreeLines` | `boolean` | `false` | Show connecting lines |
 | `disabled` | `boolean` | `false` | Disable all interactions |
-| `className` | `string` | `''` | Additional CSS classes |
+| `className` | `string` | `''` | Additional CSS classes for container |
+| `treeLineClassName` | `string` | `''` | Custom CSS classes for tree lines |
+| `treeNodeClassName` | `string` | `''` | Custom CSS classes for tree nodes |
 
 #### Custom Icons
 
@@ -249,6 +251,28 @@ const MyCollapseIcon = <span>▼</span>
   height={500}
   virtualizeEnabled={true}
   itemHeight={36}
+/>
+```
+
+### Custom Styling
+
+```jsx
+// Custom tree lines and node styling
+<RsTree
+  data={data}
+  showTreeLines={true}
+  treeLineClassName="border-blue-300 border-dashed"
+  treeNodeClassName="rounded-lg shadow-sm hover:shadow-md"
+  className="border border-gray-200 rounded-md"
+/>
+
+// Dark theme styling example
+<RsTree
+  data={data}
+  showTreeLines={true}
+  treeLineClassName="border-gray-600"
+  treeNodeClassName="text-gray-100 hover:bg-gray-800 bg-gray-900"
+  className="bg-gray-900 border border-gray-700"
 />
 ```
 

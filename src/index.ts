@@ -14,6 +14,9 @@ export {
 // Hooks
 export { useTree } from './Tree/useTree'
 
+// Utilities
+export { cn } from './utils'
+
 // Types - New unified type system
 export type {
   TreeNode,
