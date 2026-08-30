@@ -1,3 +1,5 @@
+
+
 # RsTree
 
 <div align="center">
@@ -9,7 +11,7 @@
 [![TypeScript](https://img.shields.io/badge/%3C%2F%3E-TypeScript-%230074c1.svg)](http://www.typescriptlang.org/)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A Morden React tree component library with virtualization, search, and Tailwind CSS support. [Demo](https://rstree.pages.dev)
+A modern React tree component library with virtualization, search, and Tailwind CSS support. [Demo](https://rstree.pages.dev)
 
 **Another choice for React tree components.**
 ![Tree component screenshot](./docs/basic-tree.png)
